@@ -13,8 +13,10 @@ module ActiveRecord
 
         # Define dinamically to_* methods, which convert self to other subclass has same CTI superclass.
         models_dir_path = defined?(Rails) ? "#{Rails.root}/app/models" : ENV['APP_MODELS_DIR_PATH']
-        Pathname.glob("#{models_dir_path}/*").collect do
-          |path| path.basename.to_s.split('.').first.classify.safe_constantize
+        Pathname.glob("#{models_dir_path}/*").reject do |path|
+          ENV['APP_MODELS_EXCLUDE_DIR_PATH'] == path.to_s
+        end.collect do |path|
+          path.basename.to_s.split('.').first.classify.safe_constantize
         end.compact.delete_if do |model|
           model.superclass != self.superclass
         end.each do |model|
