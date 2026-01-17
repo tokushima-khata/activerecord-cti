@@ -18,7 +18,7 @@ module ActiveRecord
         end.collect do |path|
           path.basename.to_s.split('.').first.classify.safe_constantize
         end.compact.delete_if do |model|
-          model.superclass != self.superclass
+          !model.is_a?(Class) || model.superclass != self.superclass
         end.each do |model|
           define_method("to_#{model.to_s.underscore}") do |args = {}|
             model_instance = model.new(args)
